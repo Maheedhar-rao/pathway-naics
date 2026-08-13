@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathway-naics"
+version = "0.1.0"
+description = "NAICS/SIC classification and Census crosswalk for MCA underwriting"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [{ name = "Pathway Catalyst" }]
+
+# No required dependencies: the crosswalk is generated data and the keyword pass
+# is stdlib regex, so importing this package can never break a consumer's deploy.
+dependencies = []
+
+[project.optional-dependencies]
+# Only needed for classify_ai(); classify() degrades to the keyword pass without it.
+ai = ["anthropic>=0.39"]
+# Only needed to regenerate crosswalk_data.py from the Census workbook.
+gen = ["xlrd>=2.0"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
