@@ -118,4 +118,32 @@ class TestClassifier:
         got = nc.classify("Acme", "plumbing", use_ai=False)
         assert got["naics"] == "238220" and got["sic"] == "1796"
 
+    @pytest.mark.parametrize("name,industry,bucket", [
+        # Verticals / broadenings added after reviewing backfill coverage.
+        ("Squeaky Klean Laundromat LLC", "Laundry", "laundry"),
+        ("Thunderstruck Signs", "sign company", "printing"),
+        ("North America Diamonds LLC", "Jewelry", "retail"),
+        ("Dance Dynamics Inc", "Dance", "fitness"),
+        ("Radius Woodworks LLC", "wood working", "manufacturing"),
+        ("Fulton County Stoneworks", "granite countertops", "manufacturing"),
+        ("Fulton County Stoneworks", "stone quarry", "construction"),
+        ("Innovations Holdings", "Windows & Glass", "construction"),
+        ("Bullard Tire LLC", "Tire Dealer", "auto_repair"),
+        ("Ramsey Security Inc", "Security", "security"),
+        ("Leon I Behar PC", "Legal", "legal"),
+        ("AXYS LLC", "Engineering", "professional"),
+        ("New Life Detailing LLC", "Detailing", "auto_repair"),
+        ("Cirami", "Clothing", "retail"),
+        ("Global Trust Beverage Co", "Beverages", "manufacturing"),
+        ("FGI Global Group Inc", "Management of Companies and Enterprises", "management"),
+        ("Gas Solutions Plus", "Gas and propane", "fuel"),
+    ])
+    def test_expanded_vertical_coverage(self, name, industry, bucket):
+        assert nc.classify(name, industry, use_ai=False)["bucket"] == bucket
+
+    def test_construction_plural_and_typo(self):
+        # "constructions" (trailing s) and "consttruction" (double-t) used to miss.
+        assert nc.classify("Gaven LLC", "constructions", use_ai=False)["bucket"] == "construction"
+        assert nc.classify("Caromark Building Group", "consttruction", use_ai=False)["bucket"] == "construction"
+
 

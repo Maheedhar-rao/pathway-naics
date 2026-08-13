@@ -52,12 +52,12 @@ KEYWORD_RULES = [
     (r"\b(credit repair|credit restoration|credit protection)\b", "561450", "credit_repair"),
     (r"\b(collection agenc\w*|debt collect\w*|debt buyer\w*)\b", "561440", "collections"),
     (r"\b(insurance)\b", "524210", "insurance"),
-    (r"\b(mortgage|stock ?broker\w*|securities|brokerage|investment (firm|advis\w*))\b", "523120", "brokerage"),
+    (r"\b(mortgage|stock ?broker\w*|securities|brokerage|investment\w*)\b", "523120", "brokerage"),
     (r"\b(bank|banking|payday loan\w*|lending|lender\w*|financial services|merchant cash)\b", "522298", "financial"),
-    (r"\b(real estate|realtor\w*|property management|house flip\w*|title compan\w*)\b", "531210", "real_estate"),
+    (r"\b(real ?estate|real es?a?te\w*|real easte\w*|\brestate\b|realtor\w*|property management|house flip\w*|title compan\w*)\b", "531210", "real_estate"),
 
     # --- professional services ---
-    (r"\b(law (firm|office)\w*|attorney\w*|lawyer\w*|legal services)\b", "541110", "legal"),
+    (r"\b(law (firm|office|group)\w*|attorney\w*|lawyer\w*|paralegal\w*|legal|litigation)\b", "541110", "legal"),
     (r"\b(accounting|accountant\w*|\bcpa\b|bookkeep\w*|tax prep\w*)\b", "541211", "accounting"),
     (r"\b(staffing|recruit\w*|employment agenc\w*|temp agenc\w*)\b", "561320", "staffing"),
     (r"\b(consult\w*|advisor\w*|advisory)\b", "541611", "consulting"),
@@ -72,7 +72,7 @@ KEYWORD_RULES = [
     (r"\b(paint\w*|drywall|framing|carpentry|flooring|paving)\b", "238330", "construction"),
     (r"\b(landscap\w*|lawn care|tree service)\b", "561730", "landscaping"),
     (r"\b(remodel\w*|renovat\w*|home improvement|restoration)\b", "236118", "construction"),
-    (r"\b(general contract\w*|\bgc\b|contractor\w*|contracting|construction|builder\w*)\b", "236220", "construction"),
+    (r"\b(general contract\w*|\bgc\b|contractor\w*|contracting|construction\w*|consttruction\w*|contruction\w*|builder\w*)\b", "236220", "construction"),
 
     # --- transportation ---
     (r"\b(freight broker\w*|freight forward\w*|logistics)\b", "488510", "transportation"),
@@ -84,53 +84,75 @@ KEYWORD_RULES = [
     # --- auto ---
     (r"\b(auto|car|vehicle|motorcycle|boat|\brv\b) (sales|dealer\w*|dealership\w*)\b", "441110", "auto_sales"),
     (r"\b(used car\w*|car lot)\b", "441120", "auto_sales"),
-    (r"\b(auto ?(repair|body|shop)|automotive( repair| body| service)?|mechanic\w*|collision|transmission|muffler|tire shop)\b", "811111", "auto_repair"),
+    (r"\b(auto ?(repair|body|shop)|automotive( repair| body| service)?|mechanic\w*|collision|transmission|muffler|tire shop|auto detail\w*|car detail\w*|\bdetailing\b|window tint\w*|auto tint\w*|\btinting\b)\b", "811111", "auto_repair"),
     (r"\b(gas station\w*|fuel station\w*|petrol|truck stop)\b", "447110", "gas_station"),
 
     # --- food service ---
     (r"\b(bar|tavern|pub|nightclub|lounge)\b", "722410", "restaurant"),
     (r"\b(caterer\w*|catering)\b", "722320", "restaurant"),
-    (r"\b(food truck|pizzeria|cafe|coffee shop|bakery|deli|diner|restaurant\w*|eatery)\b", "722511", "restaurant"),
+    (r"\b(food truck|pizzeria|cafe|coffee shop|bakery|deli|diner|restaurant\w*|eatery|asian fusion|sushi|ramen|taqueria|\bpho\b|hibachi|teriyaki|steakhouse)\b", "722511", "restaurant"),
 
     # --- health / personal care ---
     (r"\b(dentist\w*|dental)\b", "621210", "healthcare"),
     (r"\b(chiropract\w*)\b", "621310", "healthcare"),
     (r"\b(pharmac\w*|drug store)\b", "456110", "healthcare"),
-    (r"\b(home health|nursing|medical|physician\w*|doctor\w*|clinic|healthcare|health care)\b", "621111", "healthcare"),
-    (r"\b(nail salon\w*|hair salon\w*|beauty salon\w*|barber\w*|spa|\bsalon\w*)\b", "812112", "salon"),
+    (r"\b(home health|nursing|medical|physician\w*|doctor\w*|clinic|healthcare|health care|\bhealth\b|plastic surgery|cosmetic surgery|surgeon\w*|\bmd pa\b)\b", "621111", "healthcare"),
+    (r"\b(nail salon\w*|hair salon\w*|beauty salon\w*|barber\w*|spa|\bsalon\w*|beautician\w*|cosmetolog\w*|esthetic\w*|\blash\w*|\bbeauty\b|skin ?care|hair (stylist|extension|studio|lab)\w*|makeup|make-up)\b", "812112", "salon"),
 
     # --- other restricted-adjacent ---
     (r"\b(casino\w*|gambling|gaming|sportsbook)\b", "713210", "gambling"),
-    (r"\b(church\w*|religious|ministry|non-?profit\w*|nonprofit\w*|charit\w*)\b", "813110", "nonprofit"),
+    (r"\b(church\w*|religious|ministry|non[- ]?profit\w*|nonprofit\w*|charit\w*|foundation\w*)\b", "813110", "nonprofit"),
     (r"\b(farm\w*|agricultur\w*|ranch\w*|crop|livestock|dairy)\b", "111998", "agriculture"),
     (r"\b(travel agenc\w*|tour operator)\b", "561510", "travel"),
-    (r"\b(cleaning|janitorial|maid service|custodial)\b", "561720", "cleaning"),
+    (r"\b(cleaning|janitorial|maid service|custodial|pressure wash\w*|power wash\w*|window cleaning)\b", "561720", "cleaning"),
     (r"\b(daycare|child care|childcare|preschool)\b", "624410", "childcare"),
     (r"\b(gym|fitness|crossfit|yoga studio)\b", "713940", "fitness"),
     (r"\b(liquor store\w*|wine shop|package store)\b", "445310", "retail"),
     (r"\b(grocer\w*|supermarket|convenience store|bodega)\b", "445110", "retail"),
-    (r"\b(manufactur\w*|fabricat\w*|machine shop)\b", "339999", "manufacturing"),
-    (r"\b(wholesal\w*|distribut\w*|import\w*|export\w*)\b", "424990", "wholesale"),
-    (r"\b(e-?commerce|online (store|retail\w*)|dropship\w*)\b", "454110", "ecommerce"),
+    (r"\b(manuf\w*|fabricat\w*|machine shop|metal fab\w*)\b", "339999", "manufacturing"),
+    (r"\b(wholesal\w*|distribut\w*|import\w*|export\w*|trading (compan\w*|\bco\b)|trader\w*)\b", "424990", "wholesale"),
+    (r"\b(e[- ]?commerce|online (store|retail\w*)|dropship\w*)\b", "454110", "ecommerce"),
 
     # --- added after measuring coverage on live deal flow ---
-    (r"\b(security (services|guard|systems)|alarm|surveillance)\b", "561612", "security"),
+    (r"\b(security( services| guard\w*| systems| compan\w*)?|\bsecurity\b|alarm\w*|surveillance|guard service\w*)\b", "561612", "security"),
     (r"\b(hotel\w*|motel\w*|hospitality|lodging|inn)\b", "721110", "hospitality"),
     (r"\b(pest control|exterminat\w*)\b", "561710", "pest_control"),
     (r"\b(print\w*|signage|sign shop|graphics)\b", "323111", "printing"),
     (r"\b(seafood|butcher|meat market|produce market|fish market)\b", "445220", "retail"),
     (r"\b(food and beverage\w*|food service\w*|food distribut\w*)\b", "722511", "restaurant"),
     (r"\b(marketing|advertising|branding|public relations|\bpr\b)\b", "541810", "consulting"),
-    (r"\b(it services|software|technology|telecom\w*|web (design|development)|information)\b", "541511", "technology"),
+    (r"\b(it services|software|technology|telecom\w*|communication\w*|computer\w*|web (design|development)|information)\b", "541511", "technology"),
     (r"\b(sports|athletic|recreation|entertainment)\b", "713940", "fitness"),
-    (r"\b(towing|tow truck)\b", "488410", "transportation"),
+    (r"\b(towing|tow truck|roadside assist\w*)\b", "488410", "transportation"),
     (r"\b(moving|movers|relocation)\b", "484210", "trucking"),
-    (r"\b(interior design|architect\w*|engineering firm)\b", "541410", "professional"),
+    (r"\b(interior design|architect\w*)\b", "541410", "professional"),
+    (r"\bengineer\w*\b", "541330", "professional"),
     (r"\b(produce|grocery|food (product|supply|wholesale))\b", "424480", "wholesale"),
+
+    # --- added after backfill coverage review (missing / too-narrow verticals) ---
+    (r"\b(laundr\w*|laundromat|dry clean\w*|wash and fold)\b", "812320", "laundry"),
+    (r"\b(sign shop\w*|sign compan\w*|sign maker\w*|signage|signs|custom sign\w*)\b", "339950", "printing"),
+    (r"\b(jewel\w*|diamond\w*|gold (buyer|dealer)\w*|watch (repair|dealer)\w*)\b", "448310", "retail"),
+    (r"\b(dance\w*|martial arts|karate|gymnastics)\b", "611620", "fitness"),
+    (r"\b(wood ?work\w*|cabinet\w*|millwork|countertop\w*)\b", "337110", "manufacturing"),
+    (r"\b(granite|marble|quartz|stone ?work\w*|stonemason\w*|natural stone)\b", "327991", "construction"),
+    (r"\b(glass|glazing|window\w*)\b", "238150", "construction"),
+    (r"\b(insulation|insulat\w*)\b", "238310", "construction"),
+    (r"\b(\btires?\b|tire (shop|dealer|store|service|center))\b", "441330", "auto_repair"),
+    (r"\b(marine|boat (repair|dealer|service|yard)|watercraft|yacht)\b", "811490", "auto_repair"),
+    (r"\b(junk car\w*|cash for cars|salvage yard\w*|scrap (metal|yard)|auto salvage|recycl\w*)\b", "423930", "salvage"),
+    (r"\b(propane|heating oil|fuel oil|fuel dealer\w*|petroleum|\bfuel\b)\b", "454310", "fuel"),
+    (r"\b(office suppl\w*|stationery|printer ink|toner)\b", "453210", "retail"),
+    (r"\b(clothing|apparel|outfitter\w*|footwear|shoe store\w*|streetwear)\b", "448140", "retail"),
+    (r"\b(thrif\w*|consignment|used merchandise|resale shop\w*)\b", "453310", "retail"),
+    (r"\b(beverage\w*|juice\w*|bottled water|\bwater\b|soft drink\w*|smoothie\w*)\b", "312112", "manufacturing"),
+    (r"\b(event\w*|party planning|wedding planning|trade show\w*|conference organiz\w*)\b", "561920", "services"),
+    (r"\b(facilit\w* (maintenance|management|support|service\w*)|building maintenance|property maintenance|handyman\w*)\b", "561210", "services"),
+    (r"\b(holding compan\w*|management of (companies|enterprises)|corporate (office\w*|management)|business administration|management)\b", "551114", "management"),
     (r"\bfood\b", "722511", "restaurant"),
     (r"\b(equipment rental|tool rental|party rental)\b", "532490", "rental"),
     (r"\b(storage|warehous\w*|fulfillment)\b", "493110", "warehousing"),
-    (r"\b(education|school|tutor\w*|training|academy)\b", "611710", "education"),
+    (r"\b(education|edu?cation\w*|school\w*|tutor\w*|training|academy|e[- ]?learning)\b", "611710", "education"),
     (r"\b(veterinar\w*|\bvet\b|pet (care|grooming|store))\b", "541940", "veterinary"),
     (r"\b(photograph\w*|videograph\w*|media production)\b", "541921", "media"),
     (r"\b(retail\w*|store|shop|boutique|merchandise)\b", "453998", "retail"),
@@ -144,7 +166,7 @@ _COMPILED = [(re.compile(p, re.I), n, b) for p, n, b in KEYWORD_RULES]
 # is a courier, not a generic services business. These only match against the
 # stated industry, never the name, so a specific rule can still claim the row.
 NAME_UNSAFE_BUCKETS = {"services", "retail", "technology", "manufacturing",
-                       "wholesale", "ecommerce", "media"}
+                       "wholesale", "ecommerce", "media", "management"}
 
 _PROMPT = """You classify small businesses into NAICS codes for a commercial lender.
 
