@@ -84,7 +84,7 @@ KEYWORD_RULES = [
     # --- auto ---
     (r"\b(auto|car|vehicle|motorcycle|boat|\brv\b) (sales|dealer\w*|dealership\w*)\b", "441110", "auto_sales"),
     (r"\b(used car\w*|car lot)\b", "441120", "auto_sales"),
-    (r"\b(auto ?(repair|body|shop)|automotive( repair| body| service)?|mechanic\w*|collision|transmission|muffler|tire shop|auto detail\w*|car detail\w*|\bdetailing\b|window tint\w*|auto tint\w*|\btinting\b)\b", "811111", "auto_repair"),
+    (r"\b(auto ?(repair|body|shop|service)|automotive( repair| body| service)?|mechanic\w*|collision|transmission|muffler|tire shop|auto detail\w*|car detail\w*|\bdetailing\b|window tint\w*|auto tint\w*|\btinting\b)\b", "811111", "auto_repair"),
     (r"\b(gas station\w*|fuel station\w*|petrol|truck stop)\b", "447110", "gas_station"),
 
     # --- food service ---
@@ -96,7 +96,7 @@ KEYWORD_RULES = [
     (r"\b(dentist\w*|dental)\b", "621210", "healthcare"),
     (r"\b(chiropract\w*)\b", "621310", "healthcare"),
     (r"\b(pharmac\w*|drug store)\b", "456110", "healthcare"),
-    (r"\b(home health|nursing|medical|physician\w*|doctor\w*|clinic|healthcare|health care|\bhealth\b|plastic surgery|cosmetic surgery|surgeon\w*|\bmd pa\b)\b", "621111", "healthcare"),
+    (r"\b(home health|home care|in[- ]home care|assisted living|nursing|medical|physician\w*|doctor\w*|clinic|healthcare|health care|\bhealth\b|plastic surgery|cosmetic surgery|surgeon\w*|\bmd pa\b)\b", "621111", "healthcare"),
     (r"\b(nail salon\w*|hair salon\w*|beauty salon\w*|barber\w*|spa|\bsalon\w*|beautician\w*|cosmetolog\w*|esthetic\w*|\blash\w*|\bbeauty\b|skin ?care|hair (stylist|extension|studio|lab)\w*|makeup|make-up)\b", "812112", "salon"),
 
     # --- other restricted-adjacent ---
@@ -105,8 +105,11 @@ KEYWORD_RULES = [
     (r"\b(farm\w*|agricultur\w*|ranch\w*|crop|livestock|dairy)\b", "111998", "agriculture"),
     (r"\b(travel agenc\w*|tour operator)\b", "561510", "travel"),
     (r"\b(cleaning|janitorial|maid service|custodial|pressure wash\w*|power wash\w*|window cleaning)\b", "561720", "cleaning"),
-    (r"\b(daycare|child care|childcare|preschool)\b", "624410", "childcare"),
+    (r"\b(daycare|day care|child care|childcare|preschool|nursery school)\b", "624410", "childcare"),
     (r"\b(gym|fitness|crossfit|yoga studio)\b", "713940", "fitness"),
+    (r"\b(wood ?work\w*|cabinet\w*|carpentr\w*|millwork|furniture (maker|shop)\w*)\b", "337110", "manufacturing"),
+    (r"\b(cell ?phone\w*|mobile phone\w*|phone repair|wireless (store|retail\w*))\b", "449210", "retail"),
+    (r"\b(camping|outdoor gear|sporting goods|bait and tackle)\b", "459110", "retail"),
     (r"\b(liquor store\w*|wine shop|package store)\b", "445310", "retail"),
     (r"\b(grocer\w*|supermarket|convenience store|bodega)\b", "445110", "retail"),
     (r"\b(manuf\w*|fabricat\w*|machine shop|metal fab\w*)\b", "339999", "manufacturing"),
@@ -173,6 +176,11 @@ _PROMPT = """You classify small businesses into NAICS codes for a commercial len
 Business name: {name}
 Stated industry: {industry}
 Extra context: {extra}
+Website: {website}
+
+The stated industry is often generic ("retail", "services"). When it is, weight
+the business name and website domain more heavily -- they usually name the
+actual trade.
 
 Return the single most accurate 6-digit NAICS code. Use the 2022 vintage.
 If the evidence is too thin to pick a 6-digit code confidently, give the best
@@ -182,16 +190,35 @@ Respond with ONLY a JSON object, no prose:
 {{"naics": "238220", "label": "Plumbing, Heating and Air-Conditioning Contractors", "confidence": 0.0-1.0, "reasoning": "one short sentence"}}"""
 
 
-def _blob(business_name: Optional[str], industry: Optional[str], extra: Optional[str]) -> str:
-    return " ".join(p for p in [business_name or "", industry or "", extra or ""] if p).strip().lower()
+def domain_words(website: Optional[str]) -> str:
+    """Turn a website into searchable words: 'https://www.mistybbeauty.com/' -> 'mistybbeauty'.
+
+    Strips scheme, www, TLD and path, then splits on separators. Most merchants
+    who write a useless industry ("retail", "services") still give a domain that
+    names what they do, so this is often the only specific signal available.
+    """
+    if not website:
+        return ""
+    w = str(website).strip().lower()
+    w = re.sub(r"^[a-z]+://", "", w)
+    w = re.sub(r"^www\.", "", w)
+    w = w.split("/")[0].split("?")[0]
+    w = re.sub(r"\.(com|net|org|co|us|biz|info|io|shop|store|llc)$", "", w)
+    return " ".join(re.split(r"[^a-z0-9]+", w)).strip()
 
 
-def classify_keyword(business_name=None, industry=None, extra=None) -> Optional[Dict[str, Any]]:
+def _blob(business_name: Optional[str], industry: Optional[str], extra: Optional[str],
+          website: Optional[str] = None) -> str:
+    parts = [business_name or "", industry or "", extra or "", domain_words(website)]
+    return " ".join(p for p in parts if p).strip().lower()
+
+
+def classify_keyword(business_name=None, industry=None, extra=None,
+                     website=None) -> Optional[Dict[str, Any]]:
     """Deterministic pass. Returns None when nothing matches."""
     text = _blob(business_name, industry, extra)
     if not text:
         return None
-    industry_text = (industry or "").lower()
     for pattern, code, bucket in _COMPILED:
         m = pattern.search(text)
         if not m:
@@ -199,7 +226,8 @@ def classify_keyword(business_name=None, industry=None, extra=None) -> Optional[
         # A hit on the stated industry is stronger evidence than a hit on the
         # business name alone -- "Precision Trucking LLC" might be a dispatcher,
         # but industry="trucking" is the merchant telling us directly.
-        in_industry = bool(industry_text and pattern.search(industry_text))
+        stated = (industry or "").lower()
+        in_industry = bool(stated and pattern.search(stated))
         if bucket in NAME_UNSAFE_BUCKETS and not in_industry:
             continue
         return {
@@ -212,7 +240,8 @@ def classify_keyword(business_name=None, industry=None, extra=None) -> Optional[
     return None
 
 
-def classify_ai(business_name=None, industry=None, extra=None) -> Optional[Dict[str, Any]]:
+def classify_ai(business_name=None, industry=None, extra=None,
+                website=None) -> Optional[Dict[str, Any]]:
     """Claude fallback. Returns None if unavailable or the response is unusable."""
     api_key = os.getenv("ANTHROPIC_API_KEY")
     if not api_key:
@@ -227,6 +256,7 @@ def classify_ai(business_name=None, industry=None, extra=None) -> Optional[Dict[
         name=business_name or "(unknown)",
         industry=industry or "(not stated)",
         extra=extra or "(none)",
+        website=website or "(none)",
     )
     try:
         resp = anthropic.Anthropic(api_key=api_key).messages.create(
@@ -256,15 +286,60 @@ def classify_ai(business_name=None, industry=None, extra=None) -> Optional[Dict[
     }
 
 
-def classify(business_name=None, industry=None, extra=None, use_ai=True) -> Dict[str, Any]:
+
+# Domain rules drop the \b anchors: a domain arrives as one concatenated token
+# ("joesplumbingservice"), so an anchored pattern can never match inside it.
+# That looseness is only safe under two limits, applied below -- the matched text
+# must be reasonably long, and only specific buckets may be claimed this way.
+_COMPILED_DOMAIN = [(re.compile(p.replace(r"\b", ""), re.I), n, b)
+                    for p, n, b in KEYWORD_RULES]
+
+MIN_DOMAIN_MATCH = 5
+
+
+def classify_domain(website=None) -> Optional[Dict[str, Any]]:
+    """Classify from the website domain alone. Used only to resolve ambiguity.
+
+    Merchants who write a useless industry ("retail", "services") very often
+    still register a domain that names the trade, so this is the one specific
+    signal left. Generic buckets are refused here -- a domain is weaker evidence
+    than a stated industry, and a vague bucket claimed from a substring match is
+    exactly how false lender warnings get created.
+    """
+    words = domain_words(website)
+    if not words:
+        return None
+    for pattern, code, bucket in _COMPILED_DOMAIN:
+        if bucket in NAME_UNSAFE_BUCKETS:
+            continue
+        m = pattern.search(words)
+        if not m or len(m.group(0)) < MIN_DOMAIN_MATCH:
+            continue
+        return {
+            "naics": code,
+            "bucket": bucket,
+            "confidence": 0.75,
+            "method": "domain",
+            "matched": m.group(0),
+        }
+    return None
+
+def classify(business_name=None, industry=None, extra=None, use_ai=True,
+             website=None) -> Dict[str, Any]:
     """Assign NAICS + bucket to a merchant.
 
     Always returns a dict. `naics` and `bucket` may be None, which means "no
     opinion" -- never treat that as "not restricted".
     """
     result = classify_keyword(business_name, industry, extra)
+    # Ambiguous = nothing matched, or only a generic bucket did. Either way the
+    # stated industry hasn't told us the trade, so try the domain.
+    if result is None or result.get("bucket") in NAME_UNSAFE_BUCKETS:
+        from_domain = classify_domain(website)
+        if from_domain is not None:
+            result = from_domain
     if result is None and use_ai:
-        result = classify_ai(business_name, industry, extra)
+        result = classify_ai(business_name, industry, extra, website)
     if result is None:
         return {"naics": None, "bucket": None, "confidence": 0.0, "method": "none"}
 
@@ -279,8 +354,9 @@ def classify(business_name=None, industry=None, extra=None, use_ai=True) -> Dict
 def enrich_application(app: Dict[str, Any], use_ai: bool = True) -> Dict[str, Any]:
     """Build the enrichment blob to store on an application payload."""
     return classify(
-        business_name=app.get("business_name"),
+        business_name=app.get("business_name") or app.get("business_legal_name"),
         industry=app.get("industry"),
         extra=app.get("business_type") or app.get("entity_type"),
+        website=app.get("company_website") or app.get("website"),
         use_ai=use_ai,
     )

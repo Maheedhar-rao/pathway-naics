@@ -28,7 +28,9 @@ from .classifier import (
     NAME_UNSAFE_BUCKETS,
     classify,
     classify_ai,
+    classify_domain,
     classify_keyword,
+    domain_words,
     enrich_application,
 )
 from .crosswalk import (
@@ -47,11 +49,12 @@ from .crosswalk import (
     to_sic_all,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     # classification
-    "classify", "classify_keyword", "classify_ai", "enrich_application",
+    "classify", "classify_keyword", "classify_ai", "classify_domain",
+    "domain_words", "enrich_application",
     "KEYWORD_RULES", "NAME_UNSAFE_BUCKETS",
     # crosswalk
     "to_sic", "to_sic_all", "to_naics", "title", "sic_title", "normalize",

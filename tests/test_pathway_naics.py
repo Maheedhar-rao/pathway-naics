@@ -147,3 +147,53 @@ class TestClassifier:
         assert nc.classify("Caromark Building Group", "consttruction", use_ai=False)["bucket"] == "construction"
 
 
+
+
+class TestWebsiteSignal:
+    """The website resolves merchants who state a useless industry."""
+
+    def test_domain_words_strips_scheme_www_tld_and_path(self):
+        assert naics.domain_words("https://www.mistybbeauty.com/x?y=1") == "mistybbeauty"
+        assert naics.domain_words("www.newlifedetailing.com") == "newlifedetailing"
+        assert naics.domain_words("") == ""
+        assert naics.domain_words(None) == ""
+
+    def test_domain_resolves_a_generic_stated_industry(self):
+        got = naics.classify("Generic Co", "retail",
+                             website="https://joesplumbingservice.com", use_ai=False)
+        assert got["bucket"] == "construction"
+        assert got["method"] == "domain"
+
+    def test_stated_industry_beats_the_domain(self):
+        # A specific stated industry is stronger evidence than a domain; the
+        # domain must never override what the merchant told us directly.
+        got = naics.classify("Real Trucker", "trucking",
+                             website="https://joesplumbingservice.com", use_ai=False)
+        assert got["bucket"] == "trucking"
+
+    def test_domain_never_claims_a_generic_bucket(self):
+        # Substring matching on a domain is loose; letting it claim a vague
+        # bucket is how false lender warnings get created.
+        got = naics.classify_domain("https://someretailstore.com")
+        assert got is None or got["bucket"] not in naics.NAME_UNSAFE_BUCKETS
+
+    def test_short_domain_matches_are_ignored(self):
+        assert naics.classify_domain("https://gc.com") is None
+
+    def test_no_website_changes_nothing(self):
+        a = naics.classify("Acme", "trucking", use_ai=False)
+        b = naics.classify("Acme", "trucking", website=None, use_ai=False)
+        assert a["bucket"] == b["bucket"] == "trucking"
+
+
+class TestKeywordGapFixes:
+    @pytest.mark.parametrize("industry,bucket", [
+        ("auto service", "auto_repair"),
+        ("home care services", "healthcare"),
+        ("assisted living", "healthcare"),
+        ("day care", "childcare"),
+        ("wood working", "manufacturing"),
+        ("cell phones", "retail"),
+    ])
+    def test_previously_unclassified_terms(self, industry, bucket):
+        assert naics.classify("Acme", industry, use_ai=False)["bucket"] == bucket
