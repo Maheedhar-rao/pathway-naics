@@ -1,3 +1,4 @@
+import os
 import xlrd, collections, textwrap
 s = xlrd.open_workbook('naics_sic.xls').sheet_by_index(0)
 
@@ -64,8 +65,10 @@ body.append(dump('SIC_TO_NAICS', dict(s2n), '# Reverse direction: SIC -> all NAI
 body.append(dump('NAICS_TITLES', naics_title, '# Official NAICS descriptions.'))
 body.append(dump('SIC_TITLES', sic_title, '# Official SIC descriptions.'))
 
-open('/Users/maheedharraogovada/Desktop/Paradise again/Statements/naics/crosswalk_data.py', 'w').write('\n'.join(body))
-print('wrote crosswalk_data.py')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                   'src', 'pathway_naics', 'crosswalk_data.py')
+open(OUT, 'w').write('\n'.join(body))
+print('wrote', OUT)
 print('naics', len(primary), 'sic', len(s2n))
 for t in ['238220','484121','441110','722511','541110','236115']:
     print(f'  {t} {naics_title.get(t,"?")[:44]:46s} -> SIC {primary.get(t)} {sic_title.get(primary.get(t,""),"")[:32]}')
